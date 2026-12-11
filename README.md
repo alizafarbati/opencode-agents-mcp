@@ -1,6 +1,6 @@
 # OpenCode Agents & MCP Servers — MAX Edition
 
-> **The Ultimate Collection of 40+ AI Agent Skills + 15 Production-Grade MCP Servers for Building Autonomous AI Agents**
+> **The Ultimate Collection of 40+ AI Agent Skills + 17 Production-Grade MCP Servers for Building Autonomous AI Agents**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js)](https://nodejs.org)
@@ -12,7 +12,7 @@
 
 <div align="center">
   <h3>🚀 40+ Specialized AI Agent Skills</h3>
-  <h3>🔧 15 Fully-Implemented MCP Servers</h3>
+  <h3>🔧 17 Fully-Implemented MCP Servers</h3>
   <h3>🔒 Enterprise-Grade Security & Error Handling</h3>
   <h3>⚡ Zero Stubs — Every Tool is REAL</h3>
 </div>
@@ -45,7 +45,7 @@
 | Category | Count | Description |
 |----------|-------|-------------|
 | **AI Agent Skills** | 40+ | Specialized skill definitions for every domain |
-| **MCP Servers** | 15 | Fully-implemented, production-ready MCP servers |
+| **MCP Servers** | 17 | Fully-implemented, production-ready MCP servers |
 | **Tools Exposed** | 180+ | Individual tool functions across all servers |
 | **Cloud Services** | 9 | AWS, GitHub, K8s, Docker, and more |
 | **Messaging** | 5 | Slack, Telegram, WhatsApp, Chat Bridge, Simple Chat |
@@ -224,6 +224,11 @@ npm run start:docker
 npm run start:kubernetes
 npm run start:shodan
 # See package.json for all 17 scripts
+
+# Validate everything
+npm test        # smoke tests (syntax, config, stdio round-trip)
+npm run lint
+npm run list    # servers available on disk
 ```
 
 ### Use with OpenCode
@@ -267,6 +272,21 @@ All MCP servers read configuration from environment variables. Copy `.env.exampl
 | `NOTION_API_KEY` | Notion server | Page and database management |
 | `AWS_*` | AWS server | Cloud resource management |
 | `NVD_API_KEY` | CVE server | Vulnerability database (optional) |
+| `MCP_FILESYSTEM_ALLOWED_DIRS` | Filesystem server | Sandbox roots, separated by the platform path separator (`;` on Windows, `:` on POSIX). Defaults to the process working directory |
+| `MCP_ENV_FILE` | `init.js` / `loader.js` | Override the `.env` location |
+
+### Validate the install
+
+```bash
+npm test        # syntax check every server, verify mcp-config.json, stdio round-trip
+npm run lint    # ESLint (0 errors required)
+npm run list    # enumerate servers that have an index.js on disk
+```
+
+`npm test` starts the filesystem server over stdio, performs the MCP
+`initialize` → `tools/list` → `tools/call` sequence against a temporary
+directory, and asserts that a path outside `MCP_FILESYSTEM_ALLOWED_DIRS` is
+rejected.
 
 ### Using mcp-config.json
 
