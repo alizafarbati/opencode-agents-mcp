@@ -70,20 +70,20 @@ jobs:
           npm run build --if-present
 
       - name: Setup Go
-        if: ${{ hashFiles('**/go.mod') != '' }}
+        if: ${{ hashFiles('go.mod') != '' }}
         uses: actions/setup-go@v7
         with:
           go-version: 'stable'
 
       - name: Run Go tests
-        if: ${{ hashFiles('**/go.mod') != '' }}
+        if: ${{ hashFiles('go.mod') != '' }}
         run: go test ./...
 
       - name: Setup Rust
-        if: ${{ hashFiles('**/Cargo.toml') != '' }}
+        if: ${{ hashFiles('Cargo.toml') != '' }}
         uses: dtolnay/rust-toolchain@stable
 
       - name: Run Rust tests
-        if: ${{ hashFiles('**/Cargo.toml') != '' }}
+        if: ${{ hashFiles('Cargo.toml') != '' }}
         shell: bash
         run: cargo test --workspace --all-features || cargo test
