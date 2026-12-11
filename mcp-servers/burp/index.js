@@ -366,7 +366,7 @@ class BurpMCPServer {
       default:
         data = { error: 'Unknown action' };
     }
-    return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }];
+    return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
   }
 
   async start() {

@@ -226,7 +226,7 @@ class DockerMCPServer {
           case 'docker_stop':
             return await this.stop(args.container);
           case 'docker_start':
-            return await this.start(args.container);
+            return await this.startContainer(args.container);
           case 'docker_rm':
             return await this.rm(args.container, args.force);
           case 'docker_build':
@@ -306,7 +306,7 @@ class DockerMCPServer {
     return { content: [{ type: 'text', text: output }] };
   }
 
-  async start(container) {
+  async startContainer(container) {
     const output = await this.runCmd(`docker start ${container}`);
     return { content: [{ type: 'text', text: output }] };
   }
