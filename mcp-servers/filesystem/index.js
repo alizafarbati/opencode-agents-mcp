@@ -7,7 +7,20 @@ import {
 import fs from 'fs/promises';
 import path from 'path';
 
-const FILESYSTEM_ALLOWED_DIRECTORIES = ['/home/aliz'];
+const DEFAULT_ALLOWED_DIRECTORY = process.cwd();
+
+export function resolveAllowedDirectories(rawValue) {
+  const entries = String(rawValue ?? '')
+    .split(path.delimiter)
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  const roots = entries.length > 0 ? entries : [DEFAULT_ALLOWED_DIRECTORY];
+  return roots.map((entry) => path.resolve(entry));
+}
+
+const FILESYSTEM_ALLOWED_DIRECTORIES = resolveAllowedDirectories(
+  process.env.MCP_FILESYSTEM_ALLOWED_DIRS
+);
 
 class FilesystemMCPServer {
   constructor() {
@@ -178,8 +191,14 @@ class FilesystemMCPServer {
   }
 
   isPathAllowed(filePath) {
-    const normalized = path.normalize(filePath);
-    return FILESYSTEM_ALLOWED_DIRECTORIES.some(dir => normalized.startsWith(dir));
+    if (typeof filePath !== 'string' || filePath.length === 0) {
+      return false;
+    }
+    const resolved = path.resolve(filePath);
+    return FILESYSTEM_ALLOWED_DIRECTORIES.some((root) => {
+      const relative = path.relative(root, resolved);
+      return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative));
+    });
   }
 
   async readFile(filePath, offset, limit) {
